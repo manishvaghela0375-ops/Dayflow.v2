@@ -1,0 +1,1 @@
+DayFlow app bundle. Upload ALL files (not the zip folder inside another folder) to any free HTTPS static host, e.g. Netlify Drop, Cloudflare Pages or GitHub Pages. Then open the site in Chrome and tap the 3-dot menu > Install app.

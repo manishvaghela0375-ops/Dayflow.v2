@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DayFlow">
+<meta name="theme-color" content="#060a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>DAYFLOW-V2 // QUANTUM PLANNER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a12;--blue:#4d8bff;--cyan:#37d9ed;--panel:color-mix(in srgb,var(--bg) 90%,var(--blue));--card:color-mix(in srgb,var(--bg) 84%,var(--blue));--input:color-mix(in srgb,var(--bg) 82%,#000);--border:color-mix(in srgb,var(--cyan) 20%,transparent);--text:#f0f5ff;--muted:#8999b5;--green:#39dba0;--pink:#ff5c8d;--yellow:#f3e600;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg) radial-gradient(circle at 10% 20%,rgba(77,139,255,.05),transparent 40%);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.logo,.header-date,.small-label,.hero h1,.stat strong,.stat span,.progress-top,.quote small,.section-title h2,.tabs button,.primary,.secondary,.task-meta,.priority-badge,.tag,.day-name,.day,.pomo-display,.pomo-btn,.sound-btn,footer{font-family:Orbitron,sans-serif}
+.app{max-width:1150px;margin:auto;padding:24px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;background:var(--panel);border:1px solid var(--border);padding:14px 20px;border-radius:16px}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;display:flex;align-items:center;gap:8px}
+.logo .accent{color:var(--cyan);text-shadow:0 0 10px rgba(55,217,237,.5)}
+.logo-badge{font-size:9px;background:rgba(55,217,237,.15);color:var(--cyan);padding:2px 6px;border-radius:6px;border:1px solid rgba(55,217,237,.3);font-family:Inter,sans-serif;letter-spacing:1px}
+.header-date{color:var(--muted);font-size:11px;text-align:right;letter-spacing:1px}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--bg) 78%,var(--blue)),var(--panel));border:1px solid var(--border);border-radius:24px;padding:28px;margin-bottom:22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border:1px solid rgba(77,139,255,.2);border-radius:50%;right:-60px;top:-75px;box-shadow:0 0 0 30px rgba(77,139,255,.03);pointer-events:none}
+.small-label{color:var(--cyan);font-size:10px;letter-spacing:2.5px;font-weight:900;text-transform:uppercase}
+.hero h1{font-size:30px;margin:10px 0 6px;font-weight:900}
+.hero p{color:#a8bad3;font-size:14px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;position:relative}
+.stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);padding:14px;border-radius:14px}
+.stat strong{font-size:26px;display:block}
+.stat span{font-size:10px;color:var(--muted);letter-spacing:1px}
+.progress-wrap{margin-top:22px;position:relative}
+.progress-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;letter-spacing:1px;color:var(--muted)}
+.progress{height:9px;background:rgba(11,20,36,.8);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:20px;transition:width .4s ease}
+.quote,.card{background:var(--panel);border:1px solid var(--border);padding:20px;border-radius:18px;margin-bottom:14px}
+.quote{margin-bottom:24px}
+.quote p{font-size:14px;line-height:1.6;margin:10px 0;font-style:italic;color:#d6e4ff}
+.quote small{color:var(--cyan);font-size:11px;letter-spacing:1px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:24px 0 14px}
+.card .section-title:first-child{margin-top:0}
+.section-title h2{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 16px;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex-shrink:0;background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-size:12px;font-weight:700}
+.tabs button.active{background:color-mix(in srgb,var(--cyan) 24%,var(--panel));color:#fff;border-color:var(--cyan)}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+input,select,textarea{background:var(--input);border:1px solid var(--border);border-radius:12px;color:#fff;padding:13px;width:100%;outline:none;min-width:0}
+input[type=checkbox]{padding:0;width:20px;height:20px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+::placeholder{color:#5a6e8f}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.full{grid-column:1/-1}
+.primary{background:linear-gradient(135deg,var(--blue),#267fca);border:0;color:#fff;border-radius:12px;padding:13px 18px;font-weight:700;font-size:12px}
+.secondary{background:color-mix(in srgb,var(--bg) 70%,var(--blue));border:1px solid var(--border);color:#fff;border-radius:10px;padding:10px 14px;font-size:11px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.danger{background:#3a202c;border:1px solid #613247;color:#ff9cae;border-radius:10px;padding:8px 12px;font-size:14px}
+.task,.habit{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.task{content-visibility:auto;contain-intrinsic-size:auto 90px}
+.task.priority-high{border-left:4px solid var(--pink)}
+.task.priority-medium{border-left:4px solid var(--yellow)}
+.task.priority-low{border-left:4px solid var(--cyan)}
+.task.done{opacity:.55}
+.task.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:14px;overflow-wrap:anywhere;font-weight:500}
+.task-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.priority-badge,.tag{display:inline-block;font-size:9px;padding:3px 7px;border-radius:5px;margin-top:6px;font-weight:700;text-transform:uppercase}
+.tag{font-size:10px;color:var(--cyan);background:#193b4c;border:1px solid rgba(55,217,237,.2);margin-left:4px;font-weight:400;text-transform:none}
+.badge-high{background:rgba(255,92,141,.2);color:var(--pink);border:1px solid rgba(255,92,141,.4)}
+.badge-medium{background:rgba(243,230,0,.2);color:var(--yellow);border:1px solid rgba(243,230,0,.4)}
+.badge-low{background:rgba(55,217,237,.2);color:var(--cyan);border:1px solid rgba(55,217,237,.4)}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:13px;font-style:italic}
+.habit-name{flex:1;font-size:14px;font-weight:500}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-name,.day{text-align:center;padding:11px 0;font-size:12px}
+.day-name{color:var(--muted);font-size:11px}
+.day{background:var(--card);border-radius:10px;border:1px solid rgba(255,255,255,.03);min-height:44px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.day.today{border-color:var(--cyan);color:var(--cyan);font-weight:700}
+.day.selected{background:color-mix(in srgb,var(--blue) 50%,var(--bg));border-color:var(--blue)}
+.day.has-task::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;background:var(--cyan);border-radius:50%}
+.day.blank{background:none;border:0;pointer-events:none}
+.calendar-events{margin-top:18px}
+.pomo-card{background:linear-gradient(135deg,#111a2b,#1c1430);border:1px solid rgba(176,38,255,.3);text-align:center;padding:24px;border-radius:18px;margin-bottom:16px}
+.pomo-display{font-size:48px;font-weight:900;letter-spacing:3px;margin:14px 0;text-shadow:0 0 20px rgba(176,38,255,.5)}
+.pomo-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pomo-btn{background:rgba(176,38,255,.2);border:1px solid rgba(176,38,255,.5);color:#d89cff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:11px}
+.sound-panel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sound-btn{background:var(--input);border:1px solid var(--border);color:var(--muted);padding:10px;border-radius:10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sound-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(55,217,237,.1)}
+.settings-bar{display:flex;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:color-mix(in srgb,var(--cyan) 24%,var(--panel));border:1px solid var(--cyan);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;display:flex;gap:14px;align-items:center;z-index:50;max-width:92vw;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:0;border:0;color:var(--cyan);font-weight:700;font-size:12px}
+footer{text-align:center;color:#5a6e8f;font-size:10px;padding:30px 0 10px;letter-spacing:1.5px}
+@media(max-width:600px){.app{padding:14px 10px 90px}.hero{padding:20px}.hero h1{font-size:22px}.stats{gap:8px}.stat{padding:10px}.stat strong{font-size:20px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.sound-panel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.chip{background:var(--input);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:8px 14px;font-size:11px;font-family:Orbitron,sans-serif}
+.chip.active{border-color:var(--cyan);color:var(--cyan)}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.swatch{border:2px solid transparent;border-radius:14px;height:64px;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;display:flex;align-items:flex-end;padding:8px;text-align:left}
+.swatch.active{border-color:#fff}
+input[type=color]{width:56px;height:40px;padding:2px;border-radius:10px;cursor:pointer}
+.colorrow{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.colorrow label{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+.late{color:var(--pink)}.late::after{content:" • OVERDUE"}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">DAY<span class="accent">FLOW</span><span class="logo-badge">V2.2</span></div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<section class="hero">
+  <div class="small-label">✦ QUANTUM COMMAND CENTER</div>
+  <h1 id="greeting">Welcome back!</h1>
+  <p>Execute your routines. Maintain maximum focus. Own your day.</p>
+  <div class="stats">
+    <div class="stat"><strong id="totalTasks">0</strong><span>MISSIONS TODAY</span></div>
+    <div class="stat"><strong id="completedTasks">0</strong><span>EXECUTED</span></div>
+    <div class="stat"><strong id="progressPercent">0%</strong><span>SYNCHRONIZED</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-top"><span>DAILY COMPLETION PROTOCOL</span><span id="progressLabel">0%</span></div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="small-label">✦ SYSTEM MOTIVATION</div>
+  <p id="quoteText"></p>
+  <small id="quoteAuthor"></small>
+</section>
+
+<nav class="tabs">
+  <button class="active" data-act="tab" data-id="dashboard">⌂ Home</button>
+  <button data-act="tab" data-id="tasks">✓ Missions</button>
+  <button data-act="tab" data-id="study">▤ Focus &amp; Sound</button>
+  <button data-act="tab" data-id="calendar">▦ Calendar</button>
+  <button data-act="tab" data-id="habits">✧ Habits</button>
+  <button data-act="tab" data-id="notes">⚡ Vault</button>
+  <button data-act="tab" data-id="settings">⚙ Settings</button>
+</nav>
+
+<section class="panel active" id="dashboard">
+  <div class="section-title"><h2>Today's overview</h2><span class="muted" id="todayLabel"></span></div>
+  <div class="card">
+    <div class="section-title"><h2>Upcoming missions</h2><button class="secondary" data-act="tab" data-id="tasks">View all</button></div>
+    <div id="dashboardTasks"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><h2>Daily habits</h2><button class="secondary" data-act="tab" data-id="habits">View all</button></div>
+    <div id="dashboardHabits"></div>
+  </div>
+</section>
+
+<section class="panel" id="tasks">
+  <div class="section-title"><h2>Mission control</h2><span class="muted">Task &amp; priority manager</span></div>
+  <div class="card">
+    <div class="form-grid">
+      <input id="taskInput" class="full" placeholder="What directive needs execution?">
+      <input id="taskDate" type="date">
+      <input id="taskTime" type="time">
+      <select id="taskPriority"><option value="High">🔴 High Priority</option><option value="Medium" selected>🟡 Medium Priority</option><option value="Low">🔵 Low Priority</option></select>
+      <select id="taskCategory"><option>Personal</option><option>Study</option><option>Engineering</option><option>Work</option><option>Health</option></select>
+      <button class="primary full" id="taskBtn" onclick="addTask()">+ Initialize Mission</button><button class="secondary full" id="taskCancel" onclick="cancelEdit()" style="justify-content:center" hidden>Cancel edit</button>
+    </div>
+  </div>
+  <div class="card" style="padding:14px">
+    <input id="taskSearch" placeholder="🔍 Search missions..." oninput="tq=this.value.toLowerCase();render()">
+    <div class="chips" id="taskChips"><button class="chip active" data-act="filter" data-id="all">All</button><button class="chip" data-act="filter" data-id="today">Today</button><button class="chip" data-act="filter" data-id="pending">Pending</button><button class="chip" data-act="filter" data-id="done">Done</button><button class="chip" data-act="filter" data-id="overdue">Overdue</button></div>
+    <div class="settings-bar" style="margin-top:12px;align-items:center"><select id="taskSort" onchange="ts=this.value;render()" style="width:auto"><option value="time">Sort: Date/Time</option><option value="priority">Sort: Priority</option></select><button class="secondary" onclick="clearDone()">🧹 Clear completed</button></div>
+  </div>
+  <div class="section-title"><h2>All missions</h2><span class="muted" id="taskCount"></span></div>
+  <div id="taskList"></div>
+</section>
+
+<section class="panel" id="study">
+  <div class="section-title"><h2>Neural focus &amp; ambient sound</h2><span class="muted">Deep work &amp; audio</span></div>
+  <div class="pomo-card">
+    <div class="small-label" style="color:#d89cff">NEURAL TIMER MODULE</div>
+    <div class="pomo-display" id="pomoDisplay">25:00</div>
+    <div class="pomo-btns">
+      <button class="pomo-btn" id="pomoToggleBtn" onclick="togglePomodoro()">Start Focus</button>
+      <button class="pomo-btn" onclick="resetPomodoro()" style="border-color:rgba(255,255,255,.2);color:#aaa">Reset</button>
+    </div>
+    <div class="small-label" style="margin-top:20px">AMBIENT FREQUENCY GENERATOR</div>
+    <div class="sound-panel">
+      <button class="sound-btn" id="snd_rain" onclick="toggleAmbient('rain')">🌧 Cyber Rain</button>
+      <button class="sound-btn" id="snd_white" onclick="toggleAmbient('white')">🌬 White Noise</button>
+      <button class="sound-btn" id="snd_alpha" onclick="toggleAmbient('alpha')">🧠 Alpha Waves (headphones)</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-grid">
+      <input id="studySubject" placeholder="Subject / Domain (e.g. Mathematics)">
+      <input id="studyTopic" placeholder="Topic / Module">
+      <input id="studyDate" type="date">
+      <input id="studyTime" type="time">
+      <button class="primary full" onclick="addStudy()">+ Allocate Study Block</button>
+    </div>
+  </div>
+  <div id="studyList"></div>
+</section>
+
+<section class="panel" id="calendar">
+  <div class="section-title"><h2>Quantum calendar</h2><span class="muted">Schedule timeline</span></div>
+  <div class="card">
+    <div class="calendar-head">
+      <button class="secondary" data-act="month" data-id="-1" aria-label="Previous month">‹</button>
+      <strong id="monthTitle" style="font-family:Orbitron,sans-serif;letter-spacing:1px;color:var(--cyan)"></strong>
+      <button class="secondary" data-act="month" data-id="1" aria-label="Next month">›</button>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-events">
+      <h3 id="selectedDateTitle" style="font-size:13px;font-family:Orbitron,sans-serif;color:var(--muted);letter-spacing:1px;margin-bottom:12px"></h3>
+      <div id="calendarEvents"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="habits">
+  <div class="section-title"><h2>Habit protocol</h2><span class="muted">Build unbreakable consistency</span></div>
+  <div class="card">
+    <div class="form-grid">
+      <input id="habitInput" class="full" placeholder="Enter daily habit routine">
+      <button class="primary full" onclick="addHabit()">+ Deploy Habit</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title"><h2>Today's protocols</h2><span id="habitProgress" class="muted">0 / 0 completed</span></div>
+    <div id="habitList"></div>
+  </div>
+</section>
+
+<section class="panel" id="notes">
+  <div class="section-title"><h2>Scratchpad &amp; Vault</h2><span class="muted">Quick brain dump &amp; codes</span></div>
+  <div class="card">
+    <div class="form-grid">
+      <input id="noteTitle" class="full" placeholder="Note title...">
+      <textarea id="noteContent" class="full" placeholder="Write thoughts, snippets, or bullet points here..." rows="4" style="resize:vertical"></textarea>
+      <button class="primary full" onclick="addNote()">+ Store in Vault</button>
+    </div>
+  </div>
+  <div id="notesList"></div>
+</section>
+
+<section class="panel" id="settings">
+  <div class="section-title"><h2>Settings</h2><span class="muted">Theme, data &amp; alerts</span></div>
+  <div class="card">
+    <div class="section-title"><h2>Theme</h2><span class="muted" id="themeName"></span></div>
+    <div class="swatches" id="swatches"></div>
+    <div class="colorrow"><label>Accent<input type="color" id="cA" oninput="customTheme()"></label><label>Accent 2<input type="color" id="cB" oninput="customTheme()"></label><label>Background<input type="color" id="cBg" oninput="customTheme()"></label></div>
+    <p class="hint">Tap a preset, or pick any colour codes yourself. Your theme saves automatically.</p>
+  </div>
+  <div class="card">
+    <div class="section-title"><h2>Data retention</h2></div>
+    <div class="settings-bar" style="align-items:center"><span class="muted">Auto-delete old data</span><select id="retention" onchange="setRetention(this.value)" style="width:auto"><option value="0">Keep forever</option><option value="30">After 30 days</option><option value="60">After 60 days</option><option value="90">After 90 days</option></select></div>
+    <p class="hint">Removes missions and study blocks dated before the cutoff, plus old habit check-ins. Notes and your habit list are never auto-deleted.</p>
+  </div>
+  <div class="card">
+    <div class="section-title"><h2>Backup &amp; alerts</h2></div>
+    <div class="muted" id="storageStatus" style="margin-bottom:14px;line-height:1.6"></div>
+    <div class="settings-bar"><button class="secondary" onclick="enableNotifications()">🔔 Reminders</button><button class="secondary" onclick="exportData()">⬇ Export Backup</button><label class="secondary">⬆ Import<input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" hidden></label></div>
+  </div>
+  <div class="card"><div class="section-title"><h2>Danger zone</h2></div><button class="danger" id="resetBtn" onclick="resetAll()">🗑 Reset all data</button></div>
+</section>
+
+<footer>DAYFLOW-V2.2 // SECURE QUANTUM OPERATIONS NODE</footer>
+</div>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>UNDO</button></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dk(new Date());
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const BASE_TITLE=document.title,P="dayflow_v2.2_";
+let storageOK=true;
+
+/* ---------- toast (replaces blocking alert/confirm) ---------- */
+let tt;
+function toast(msg,undo){
+  const t=$("toast");$("toastMsg").textContent=msg;$("toastUndo").hidden=!undo;t._undo=undo||null;
+  t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),undo?5000:3000);
+}
+$("toastUndo").onclick=()=>{const t=$("toast"),f=t._undo;t._undo=null;t.classList.remove("show");f&&f()};
+
+/* ---------- storage ---------- */
+function load(k,f){try{const v=JSON.parse(localStorage.getItem(P+k));return v??f}catch(e){return f}}
+function save(k,v){try{localStorage.setItem(P+k,JSON.stringify(v))}catch(e){if(storageOK){storageOK=false;toast("Storage blocked: data won't persist. Use Export Backup.")}}rev=Date.now();try{localStorage.setItem(P+"rev",String(rev))}catch(e){}mirrorSoon()}
+let rev=0;try{rev=Number(localStorage.getItem(P+"rev"))||0}catch(e){}
+const hadData=(()=>{try{return localStorage.getItem(P+"tasks")!==null}catch(e){return true}})();
+const db={
+  tasks:load("tasks",[{id:1,name:"Refactor quantum router authentication",date:today(),time:"10:00",priority:"High",category:"Engineering",done:false,notified:false},{id:2,name:"Hydration & electrolyte check",date:today(),time:"14:00",priority:"Medium",category:"Health",done:true,notified:false}]),
+  studies:load("studies",[]),
+  habits:load("habits",[{id:1,name:"Hydration Protocol (3L)"},{id:2,name:"Deep Work Session (2 Hours)"},{id:3,name:"Physical Conditioning"}]),
+  habitChecks:load("habitChecks",{}),
+  notes:load("notes",[{id:1,title:"System Architecture Note",content:"Keep modules decoupled and clean. Maintain zero latency in state updates."}])
+};
+for(const k of["tasks","studies","habits","notes"])if(!Array.isArray(db[k]))db[k]=[];
+if(!db.habitChecks||typeof db.habitChecks!=="object")db.habitChecks={};
+db.settings=load("settings",{});if(!db.settings||typeof db.settings!=="object")db.settings={};db.settings.retention=Number(db.settings.retention)||0;db.settings.lastBackup=Number(db.settings.lastBackup)||0;if(!db.settings.theme)db.settings.theme="cyber";db.settings.cA=db.settings.cA||"#37d9ed";db.settings.cB=db.settings.cB||"#4d8bff";db.settings.cBg=db.settings.cBg||"#060a12";
+
+let active="dashboard",sel=today(),cal=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const quotes=[["Discipline is the compiler that turns chaos into executable reality.","DAYFLOW KERNEL"],["Small progress compounded daily creates astronomical outcomes.","QUANTUM PRINCIPLE"],["Your future is programmed by what you execute today.","SYSTEM DIRECTIVE"],["Focus is your highest leverage currency. Protect it.","NEURAL NET"],["Consistency always outperforms sporadic bursts of intensity.","LAW OF MOMENTUM"]];
+
+function setupDate(){
+  const d=new Date(),h=d.getHours();
+  $("headerDate").textContent=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  $("todayLabel").textContent=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  if(!$("taskDate").value)$("taskDate").value=today();
+  if(!$("studyDate").value)$("studyDate").value=today();
+  $("greeting").textContent=h<12?"Good morning, Operator!":h<17?"Good afternoon, Operator!":"Good evening, Operator!";
+  const q=quotes[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%quotes.length];
+  $("quoteText").textContent='"'+q[0]+'"';$("quoteAuthor").textContent="— "+q[1];
+}
+
+/* ---------- generic list helpers ---------- */
+const find=(k,id)=>db[k].find(x=>String(x.id)===String(id));
+function toggle(k,id){const x=find(k,id);if(x){x.done=!x.done;save(k,db[k]);render()}}
+function remove(k,id){
+  const i=db[k].findIndex(x=>String(x.id)===String(id));if(i<0)return;
+  const [it]=db[k].splice(i,1);save(k,db[k]);render();
+  toast("Deleted",()=>{db[k].splice(Math.min(i,db[k].length),0,it);save(k,db[k]);render()});
+}
+const byTime=(a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
+const PR={High:["priority-high","badge-high"],Medium:["priority-medium","badge-medium"],Low:["priority-low","badge-low"]};
+
+function taskHTML(t){
+  const [p,b]=PR[t.priority]||PR.Low,id=esc(t.id);
+  return `<div class="task ${p}${t.done?" done":""}"><input type="checkbox" data-act="toggleTask" data-id="${id}"${t.done?" checked":""} aria-label="Done"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta${!t.done&&t.date<today()?" late":""}">${esc(t.date)}${t.time?" • "+esc(t.time):""}</div><span class="priority-badge ${b}">${esc(t.priority)}</span><span class="tag">${esc(t.category)}</span></div><button class="secondary" data-act="editTask" data-id="${id}" aria-label="Edit">✎</button><button class="danger" data-act="delTask" data-id="${id}" aria-label="Delete">×</button></div>`;
+}
+function studyHTML(s){
+  const id=esc(s.id);
+  return `<div class="task priority-low${s.done?" done":""}"><input type="checkbox" data-act="toggleStudy" data-id="${id}"${s.done?" checked":""} aria-label="Done"><div class="task-info"><div class="task-name">${esc(s.subject)}</div><div class="task-meta">${esc(s.topic)} • ${esc(s.date)} ${esc(s.time)}</div><span class="priority-badge badge-low">Focus</span></div><button class="danger" data-act="delStudy" data-id="${id}" aria-label="Delete">×</button></div>`;
+}
+function habitHTML(h){
+  const c=!!db.habitChecks[today()]?.[h.id],id=esc(h.id);
+  return `<div class="habit"><input type="checkbox" data-act="toggleHabit" data-id="${id}"${c?" checked":""} aria-label="Done"><span class="habit-name"${c?' style="color:var(--muted);text-decoration:line-through"':""}>${esc(h.name)}</span><button class="danger" data-act="delHabit" data-id="${id}" aria-label="Delete">×</button></div>`;
+}
+function noteHTML(n){
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="color:var(--cyan);font-family:Orbitron,sans-serif;font-size:13px">${esc(n.title)}</strong><button class="danger" data-act="delNote" data-id="${esc(n.id)}" aria-label="Delete">×</button></div><p style="font-size:13px;color:#d6e4ff;white-space:pre-wrap;margin:0;line-height:1.5">${esc(n.content)}</p></div>`;
+}
+
+/* ---------- actions (one delegated listener = no per-item handlers) ---------- */
+const A={
+  tab:id=>showTab(id),
+  toggleTask:id=>toggle("tasks",id),delTask:id=>remove("tasks",id),
+  toggleStudy:id=>toggle("studies",id),delStudy:id=>remove("studies",id),
+  delNote:id=>remove("notes",id),delHabit:id=>remove("habits",id),
+  toggleHabit(id){const t=today(),c=db.habitChecks[t]||(db.habitChecks[t]={});c[id]=!c[id];save("habitChecks",db.habitChecks);render()},
+  day:k=>{sel=k;render()},
+  month:d=>{cal=new Date(cal.getFullYear(),cal.getMonth()+Number(d),1);render()}
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el&&el.type!=="checkbox")A[el.dataset.act]?.(el.dataset.id)});
+document.addEventListener("change",e=>{const el=e.target;if(el.type==="checkbox"&&el.dataset.act)A[el.dataset.act]?.(el.dataset.id)});
+
+function showTab(id){
+  active=id;
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+  render();
+}
+
+/* ---------- add forms ---------- */
+function addTask(){
+  const name=$("taskInput").value.trim();if(!name)return toast("Enter a mission directive.");
+  const f={name,date:$("taskDate").value||today(),time:$("taskTime").value,priority:$("taskPriority").value,category:$("taskCategory").value};
+  if(editId!==null){
+    const t=find("tasks",editId);if(t){if(t.date!==f.date||t.time!==f.time)t.notified=false;Object.assign(t,f)}
+    cancelEdit();save("tasks",db.tasks);render();return toast("Mission updated");
+  }
+  db.tasks.push({id:uid(),...f,done:false,notified:false});
+  save("tasks",db.tasks);$("taskInput").value="";$("taskTime").value="";render();toast("Mission added");
+}
+function addStudy(){
+  const subject=$("studySubject").value.trim(),topic=$("studyTopic").value.trim();if(!subject||!topic)return toast("Enter subject and topic.");
+  db.studies.push({id:uid(),subject,topic,date:$("studyDate").value||today(),time:$("studyTime").value,done:false,notified:false});
+  save("studies",db.studies);$("studySubject").value="";$("studyTopic").value="";$("studyTime").value="";render();toast("Study block added");
+}
+function addHabit(){
+  const name=$("habitInput").value.trim();if(!name)return;
+  db.habits.push({id:uid(),name});save("habits",db.habits);$("habitInput").value="";render();
+}
+function addNote(){
+  const title=$("noteTitle").value.trim(),content=$("noteContent").value.trim();if(!title||!content)return toast("Fill note title and content.");
+  db.notes.push({id:uid(),title,content});save("notes",db.notes);$("noteTitle").value="";$("noteContent").value="";render();toast("Stored in vault");
+}
+[["taskInput",addTask],["habitInput",addHabit],["studyTopic",addStudy]].forEach(([i,f])=>$(i).addEventListener("keydown",e=>e.key==="Enter"&&f()));
+
+/* ---------- render: batched in one frame, only the visible panel ---------- */
+let rq=0;
+const render=()=>{rq||(rq=requestAnimationFrame(()=>{rq=0;draw()}))};
+function drawCal(){
+  const y=cal.getFullYear(),m=cal.getMonth(),t0=today(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  const has=new Set([...db.tasks,...db.studies].map(x=>x.date));
+  $("monthTitle").textContent=cal.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  let h=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="day-name">${d}</div>`).join("")+'<div class="day blank"></div>'.repeat(first);
+  for(let d=1;d<=n;d++){const k=dk(new Date(y,m,d));h+=`<button class="day${k===t0?" today":""}${k===sel?" selected":""}${has.has(k)?" has-task":""}" data-act="day" data-id="${k}">${d}</button>`}
+  $("calendarGrid").innerHTML=h;
+  $("selectedDateTitle").textContent="TIMELINE EVENTS • "+sel;
+  const ev=db.tasks.filter(t=>t.date===sel).sort(byTime).map(taskHTML).join("")+db.studies.filter(s=>s.date===sel).sort(byTime).map(studyHTML).join("");
+  $("calendarEvents").innerHTML=ev||'<div class="empty">No directives programmed for this date.</div>';
+}
+function draw(){
+  const t0=today(),td=db.tasks.filter(t=>t.date===t0),dn=td.filter(t=>t.done).length,pc=td.length?Math.round(dn/td.length*100):0;
+  $("totalTasks").textContent=td.length;$("completedTasks").textContent=dn;
+  $("progressPercent").textContent=$("progressLabel").textContent=pc+"%";$("progressFill").style.width=pc+"%";
+  const L=(id,arr,fn,msg)=>{$(id).innerHTML=arr.length?arr.map(fn).join(""):`<div class="empty">${msg}</div>`};
+  if(active==="dashboard"){
+    L("dashboardTasks",db.tasks.filter(t=>!t.done).sort(byTime).slice(0,5),taskHTML,"No pending missions. All clear.");
+    L("dashboardHabits",db.habits.slice(0,3),habitHTML,"No habits found.");
+  }else if(active==="tasks"){
+    const vt=visibleTasks();$("taskCount").textContent=vt.length+" / "+db.tasks.length+" missions";document.querySelectorAll("#taskChips .chip").forEach(c=>c.classList.toggle("active",c.dataset.id===tf));
+    L("taskList",vt,taskHTML,db.tasks.length?"No missions match this filter.":"No missions logged. Initialize one above.");
+  }else if(active==="study")L("studyList",[...db.studies].sort(byTime),studyHTML,"No focus sessions scheduled.");
+  else if(active==="calendar")drawCal();
+  else if(active==="habits"){
+    $("habitProgress").textContent=db.habits.filter(h=>db.habitChecks[t0]?.[h.id]).length+" / "+db.habits.length+" completed";
+    L("habitList",db.habits,habitHTML,"No habit protocols created.");
+  }else if(active==="notes")L("notesList",db.notes,noteHTML,"Vault is currently empty.");
+  else if(active==="settings")drawSettings();
+}
+
+/* ---------- audio ---------- */
+let ac,snd=null,cur=null;
+function ctx(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function beep(){
+  try{const c=ctx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1)}catch(e){}
+}
+const noiseBuf=c=>{const b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+const noise=c=>{const s=c.createBufferSource();s.buffer=noiseBuf(c);s.loop=true;return s};
+const GEN={
+  white:(c,g)=>{const s=noise(c);s.connect(g);s.start();return[s]},
+  rain:(c,g)=>{const s=noise(c),f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=1200;f.Q.value=.4;s.connect(f);f.connect(g);s.start();return[s,f]},
+  alpha:(c,g)=>[432,440].flatMap((hz,i)=>{const o=c.createOscillator(),p=c.createStereoPanner();o.frequency.value=hz;p.pan.value=i?1:-1;o.connect(p);p.connect(g);o.start();return[o,p]})
+};
+const VOL={white:.08,rain:.3,alpha:.06};
+function stopAmbient(){
+  if(snd){const{g,nodes}=snd;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>nodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}}),300);snd=null}
+  cur=null;document.querySelectorAll(".sound-btn").forEach(b=>b.classList.remove("active"));
+}
+function toggleAmbient(t){
+  const c=ctx(),was=cur;stopAmbient();if(was===t)return;
+  cur=t;const g=c.createGain();g.gain.value=0;g.connect(c.destination);g.gain.setTargetAtTime(VOL[t],c.currentTime,.1);
+  snd={g,nodes:[g,...GEN[t](c,g)]};$("snd_"+t).classList.add("active");
+}
+
+/* ---------- pomodoro (timestamp based: no drift, survives background throttling) ---------- */
+let pEnd=0,pLeft=1500,pTimer=0;
+function pShow(){
+  const s=Math.max(0,Math.ceil((pEnd?pEnd-Date.now():pLeft*1000)/1000)),txt=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  $("pomoDisplay").textContent=txt;document.title=pEnd?txt+" • DAYFLOW":BASE_TITLE;return s;
+}
+function resetPomodoro(){clearInterval(pTimer);pEnd=0;pLeft=1500;$("pomoToggleBtn").textContent="Start Focus";pShow()}
+function pTick(){if(pShow()<=0){resetPomodoro();beep();navigator.vibrate?.([200,100,200]);toast("Focus session complete! Take a recharge break.")}}
+function togglePomodoro(){
+  if(pEnd){pLeft=Math.max(1,Math.ceil((pEnd-Date.now())/1000));pEnd=0;clearInterval(pTimer);$("pomoToggleBtn").textContent="Resume Focus";pShow()}
+  else{ctx();pEnd=Date.now()+pLeft*1000;pTimer=setInterval(pTick,250);$("pomoToggleBtn").textContent="Pause Focus";pTick()}
+}
+
+/* ---------- reminders ---------- */
+async function enableNotifications(){
+  ctx();
+  if(!("Notification" in window))return toast("System notifications unsupported here. In-app alerts still work.");
+  const p=await Notification.requestPermission();toast(p==="granted"?"System alerts activated.":"Notification permission denied.");
+}
+function notify(msg){
+  toast("⏰ "+msg);beep();navigator.vibrate?.(300);
+  if("Notification" in window&&Notification.permission==="granted"){
+    try{new Notification("DAYFLOW ALERT",{body:msg})}catch(e){navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification("DAYFLOW ALERT",{body:msg}))}
+  }
+}
+function checkReminders(){
+  const now=Date.now();let ch=false;
+  for(const k of["tasks","studies"])for(const x of db[k]){
+    if(x.done||x.notified||!x.date||!x.time)continue;
+    const d=new Date(x.date+"T"+x.time).getTime();
+    if(d<=now&&now-d<6e5){x.notified=true;ch=true;notify(k==="tasks"?"Mission due: "+x.name:"Study block: "+x.subject+" – "+x.topic)}
+  }
+  if(ch){save("tasks",db.tasks);save("studies",db.studies)}
+}
+
+/* ---------- backup ---------- */
+async function exportData(){
+  db.settings.lastBackup=Date.now();save("settings",db.settings);
+  const json=JSON.stringify(db,null,2),fn=`dayflow_backup_${today()}.json`;
+  try{
+    const dl=window.claude?.use?await claude.use("downloads"):null;
+    if(dl){await dl.save({filename:fn,data:json});render();return toast("Backup saved")}
+  }catch(e){if(e&&e.code==="declined")return toast("Backup cancelled")}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);render();toast("Backup exported")}
+  catch(e){toast("Export isn't available here.")}
+}
+function importData(e){
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks))throw 0;
+    for(const k of["tasks","studies","habits","notes"])if(Array.isArray(d[k]))db[k]=d[k];
+    if(d.habitChecks&&typeof d.habitChecks==="object")db.habitChecks=d.habitChecks;if(d.settings&&typeof d.settings==="object")Object.assign(db.settings,d.settings);
+    for(const k in db)save(k,db[k]);render();toast("Backup restored");
+  }catch(x){toast("Invalid backup file.")}};
+  r.readAsText(f);
+}
+
+/* ---------- permanence: protected storage + internal mirror ---------- */
+let mirrorOK=hadData,mt,dbp;
+const idbOpen=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("dayflow",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb={
+  async get(){try{const d=await idbOpen();return await new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get("db");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
+  async set(v){try{const d=await idbOpen();d.transaction("kv","readwrite").objectStore("kv").put(v,"db")}catch(e){}}
+};
+const mirrorSoon=()=>{clearTimeout(mt);mt=setTimeout(()=>{if(mirrorOK){idb.set(db);cloudPush()}},600)};
+(async()=>{
+  if(hadData)return;
+  const s=await idb.get();
+  if(s&&Array.isArray(s.tasks)){
+    for(const k of["tasks","studies","habits","notes"])if(Array.isArray(s[k]))db[k]=s[k];
+    if(s.habitChecks&&typeof s.habitChecks==="object")db.habitChecks=s.habitChecks;
+    if(s.settings&&typeof s.settings==="object")Object.assign(db.settings,s.settings);
+    for(const k in db)save(k,db[k]);render();toast("Data restored from internal backup copy");
+  }
+  mirrorOK=true;
+})();
+function askPersist(){try{navigator.storage?.persist?.().then(drawStatus)}catch(e){}}
+async function drawStatus(){
+  $("retention").value=String(db.settings.retention);
+  let p=false;try{p=await navigator.storage?.persisted?.()}catch(e){}
+  const lb=db.settings.lastBackup,d=lb?Math.floor((Date.now()-lb)/864e5):0;
+  $("storageStatus").textContent=(p?"🔒 Protected storage: ON":"🔓 Protected storage: not granted by this browser")+" • Last backup: "+(lb?(d===0?"today":d+"d ago"):"never")+" • "+(cloudOK?"☁ Cloud sync: ON (all devices)":"☁ Cloud sync: off (this device only)");
+}
+
+/* ---------- retention (auto-delete) ---------- */
+function purge(){
+  const n=Number(db.settings.retention)||0;if(!n)return 0;
+  const c=new Date();c.setHours(0,0,0,0);c.setDate(c.getDate()-n);const ck=dk(c);let cnt=0;
+  for(const k of["tasks","studies"]){const b=db[k].length;db[k]=db[k].filter(x=>!x.date||x.date>=ck);if(db[k].length!==b){cnt+=b-db[k].length;save(k,db[k])}}
+  let hc=false;for(const d in db.habitChecks)if(d<ck){delete db.habitChecks[d];hc=true}
+  if(hc)save("habitChecks",db.habitChecks);
+  return cnt;
+}
+function runPurge(){const n=purge();if(n){render();toast(`Auto-deleted ${n} old item${n>1?"s":""}`)}}
+function setRetention(v){
+  const snap=JSON.stringify({t:db.tasks,s:db.studies,h:db.habitChecks}),old=db.settings.retention;
+  db.settings.retention=Number(v)||0;save("settings",db.settings);
+  const n=purge();render();
+  if(n)toast(`Deleted ${n} item${n>1?"s":""} older than ${v} days`,()=>{const o=JSON.parse(snap);db.tasks=o.t;db.studies=o.s;db.habitChecks=o.h;db.settings.retention=old;for(const k of["tasks","studies","habitChecks","settings"])save(k,db[k]);render()});
+  else toast(Number(v)?`Auto-delete set to ${v} days`:"Data will be kept forever");
+}
+
+/* ---------- task manager ---------- */
+let tf="all",tq="",ts="time",editId=null,ct;
+const PO={High:0,Medium:1,Low:2};
+function visibleTasks(){
+  const t0=today();
+  return db.tasks.filter(t=>{
+    if(tq&&!((t.name||"")+" "+(t.category||"")).toLowerCase().includes(tq))return false;
+    if(tf==="today")return t.date===t0;if(tf==="pending")return !t.done;if(tf==="done")return !!t.done;
+    if(tf==="overdue")return !t.done&&t.date<t0;return true;
+  }).sort(ts==="priority"?(x,y)=>(PO[x.priority]??3)-(PO[y.priority]??3)||byTime(x,y):byTime);
+}
+function cancelEdit(){editId=null;$("taskBtn").textContent="+ Initialize Mission";$("taskCancel").hidden=true;$("taskInput").value="";$("taskTime").value=""}
+function clearDone(){
+  const n=db.tasks.filter(t=>t.done).length;if(!n)return toast("No completed missions.");
+  const snap=db.tasks;db.tasks=snap.filter(t=>!t.done);save("tasks",db.tasks);render();
+  toast(`Cleared ${n} completed`,()=>{db.tasks=snap;save("tasks",db.tasks);render()});
+}
+A.filter=id=>{tf=id;render()};
+A.editTask=id=>{
+  const t=find("tasks",id);if(!t)return;editId=t.id;
+  $("taskInput").value=t.name;$("taskDate").value=t.date;$("taskTime").value=t.time||"";$("taskPriority").value=t.priority;$("taskCategory").value=t.category;
+  $("taskBtn").textContent="✔ Save Changes";$("taskCancel").hidden=false;showTab("tasks");window.scrollTo({top:0,behavior:"smooth"});$("taskInput").focus();
+};
+
+/* ---------- themes ---------- */
+const THEMES={
+  cyber:{n:"Cyber Cyan",bg:"#060a12",a:"#37d9ed",b:"#4d8bff"},violet:{n:"Neon Violet",bg:"#0b0714",a:"#c084fc",b:"#8b5cf6"},
+  emerald:{n:"Emerald",bg:"#04100c",a:"#34d399",b:"#059669"},sunset:{n:"Sunset",bg:"#130806",a:"#fb923c",b:"#f43f5e"},
+  rose:{n:"Rose Quartz",bg:"#12060b",a:"#fb7185",b:"#e11d48"},gold:{n:"Royal Gold",bg:"#0e0b04",a:"#fbbf24",b:"#d97706"},
+  ocean:{n:"Deep Ocean",bg:"#03101c",a:"#22d3ee",b:"#2563eb"},lime:{n:"Toxic Lime",bg:"#070d04",a:"#a3e635",b:"#65a30d"},
+  mono:{n:"Midnight Mono",bg:"#09090b",a:"#e4e4e7",b:"#71717a"}
+};
+const curTheme=()=>{const x=db.settings;return x.theme==="custom"?{n:"Custom",bg:x.cBg,a:x.cA,b:x.cB}:THEMES[x.theme]||THEMES.cyber};
+function applyTheme(){const t=curTheme(),r=document.documentElement.style;r.setProperty("--bg",t.bg);r.setProperty("--cyan",t.a);r.setProperty("--blue",t.b);document.querySelector('meta[name="theme-color"]').content=t.bg}
+A.theme=id=>{const t=THEMES[id];if(!t)return;Object.assign(db.settings,{theme:id,cA:t.a,cB:t.b,cBg:t.bg});save("settings",db.settings);applyTheme();render()};
+function customTheme(){
+  const x=db.settings;Object.assign(x,{theme:"custom",cA:$("cA").value,cB:$("cB").value,cBg:$("cBg").value});
+  applyTheme();$("themeName").textContent="Custom";document.querySelectorAll(".swatch").forEach(b=>b.classList.remove("active"));
+  clearTimeout(ct);ct=setTimeout(()=>save("settings",x),300);
+}
+function drawSettings(){
+  const x=db.settings;
+  $("swatches").innerHTML=Object.entries(THEMES).map(([id,t])=>`<button class="swatch${x.theme===id?" active":""}" data-act="theme" data-id="${id}" style="background:linear-gradient(135deg,${t.bg} 38%,${t.a} 38% 68%,${t.b} 68%)">${t.n}</button>`).join("");
+  $("themeName").textContent=curTheme().n;$("cA").value=x.cA;$("cB").value=x.cB;$("cBg").value=x.cBg;drawStatus();
+}
+applyTheme();
+let rz=0;
+function resetAll(){
+  const b=$("resetBtn");
+  if(!rz){rz=1;b.textContent="⚠ Tap again to erase everything";setTimeout(()=>{rz=0;b.textContent="🗑 Reset all data"},4000);return}
+  rz=0;b.textContent="🗑 Reset all data";
+  for(const k of["tasks","studies","habits","notes"]){db[k]=[];save(k,db[k])}
+  db.habitChecks={};save("habitChecks",db.habitChecks);render();toast("All data erased");
+}
+
+/* ---------- cloud sync (works when opened as the published app) ---------- */
+let cloud=null,cloudOK=false;
+function cloudPush(){if(cloud&&cloudOK)cloud.set({rev,json:JSON.stringify(db)}).catch(()=>{})}
+(async()=>{try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  const me=u&&await u.id();if(!d||!me)return;
+  const ref=d.collection("data/users/"+me).doc("dayflow"),snap=await ref.get();
+  if(snap.metadata?.fromCache&&!snap.exists)return;
+  const r=snap.exists?snap.data():null;cloud=ref;
+  if(r&&Number(r.rev)>rev){
+    try{
+      const o=JSON.parse(r.json);
+      for(const k of["tasks","studies","habits","notes"])if(Array.isArray(o[k]))db[k]=o[k];
+      if(o.habitChecks&&typeof o.habitChecks==="object")db.habitChecks=o.habitChecks;
+      if(o.settings&&typeof o.settings==="object")Object.assign(db.settings,o.settings);
+      for(const k in db)save(k,db[k]);
+      rev=Number(r.rev);try{localStorage.setItem(P+"rev",String(rev))}catch(e){}
+      applyTheme();render();toast("☁ Synced from your cloud copy");
+    }catch(e){}
+  }
+  cloudOK=true;if(rev>(r?Number(r.rev)||0:0))cloudPush();drawStatus();
+}catch(e){}})();
+
+/* ---------- boot ---------- */
+setupDate();render();pShow();
+document.addEventListener("pointerdown",()=>{try{ctx()}catch(e){}askPersist()},{once:true});
+setInterval(checkReminders,15000);checkReminders();runPurge();askPersist();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){setupDate();runPurge();checkReminders();if(pEnd)pTick();render()}});
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
